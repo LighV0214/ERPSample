@@ -1,0 +1,7 @@
+@ERPSample_Api_HostAddress = http://localhost:5153
+
+GET {{ERPSample_Api_HostAddress}}/health
+Accept: application/json
+
+###
+

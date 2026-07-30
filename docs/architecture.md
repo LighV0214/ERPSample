@@ -14,7 +14,7 @@ ERPSample uses a layered Clean Architecture style:
 The initial backend is split by business modules:
 
 - Identity owns users, roles, JWT authentication, and password hashing.
-- Department owns the organization unit catalog.
+- Organization Structure owns the Group -> Company hierarchy, legal branch, internal management branch, effective-dated departments, and positions.
 - Employee owns employee profile data and employment status.
 - Attendance owns daily employee attendance records.
 - Payroll owns monthly payroll runs and payslips.
@@ -33,10 +33,32 @@ Modules should be implemented through Application commands and queries. Infrastr
 
 ## Persistence
 
-PostgreSQL is the target database through EF Core and Npgsql. The schema starts with:
+PostgreSQL is the target database through EF Core and Npgsql. Authentication and organization structure stay in PostgreSQL so the system can rely on relational constraints, indexes, and transactional writes.
+
+Organization structure is modeled as code-based master data:
+
+- Identity tables keep stable business codes.
+- Version tables keep display name, parent relationship, active flag, and effective date range.
+- `effective_to` is exclusive.
+- Queries that display organization data should resolve versions by an `asOfDate`.
+
+The schema starts with:
 
 - `users`
+- `organization_groups`
+- `organization_group_versions`
+- `companies`
+- `company_versions`
+- `legal_entities`
+- `legal_entity_versions`
+- `business_units`
+- `business_unit_versions`
+- `divisions`
+- `division_versions`
 - `departments`
+- `department_versions`
+- `positions`
+- `position_versions`
 - `employees`
 - `attendance_records`
 - `payroll_runs`

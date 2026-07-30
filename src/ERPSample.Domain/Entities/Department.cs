@@ -1,3 +1,5 @@
+using ERPSample.Domain.Common;
+
 namespace ERPSample.Domain.Entities;
 
 public class Department
@@ -22,6 +24,6 @@ public class Department
 
     public static string NormalizeCode(string code)
     {
-        return code.Trim().ToUpperInvariant();
+        return OrganizationCode.Normalize(code);
     }
 }

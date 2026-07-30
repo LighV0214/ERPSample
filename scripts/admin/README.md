@@ -1,6 +1,18 @@
-# Create the first admin user
+# Admin bootstrap
 
-This project does not seed an admin user during app startup. Create the first admin explicitly with SQL so production behavior stays predictable.
+This project uses two separate admin paths:
+
+- Development seed: when `ASPNETCORE_ENVIRONMENT=Development`, the API reads `DevelopmentAdminSeed` from user-secrets or environment variables and seeds that admin at startup if the user does not already exist.
+- Production bootstrap: create the first production admin explicitly with SQL so production behavior stays predictable. Do not run this from app startup.
+
+Configure local dev seed credentials with user-secrets:
+
+```powershell
+dotnet user-secrets set "DevelopmentAdminSeed:Email" "admin@dev.local" --project .\src\ERPSample.Api
+dotnet user-secrets set "DevelopmentAdminSeed:Password" "Admin@123" --project .\src\ERPSample.Api
+```
+
+## Production bootstrap
 
 1. Restore packages if needed.
 

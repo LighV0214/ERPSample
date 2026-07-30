@@ -7,7 +7,20 @@ namespace ERPSample.Infrastructure.Persistence;
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
+    public DbSet<OrganizationGroup> OrganizationGroups => Set<OrganizationGroup>();
+    public DbSet<OrganizationGroupVersion> OrganizationGroupVersions => Set<OrganizationGroupVersion>();
+    public DbSet<Company> Companies => Set<Company>();
+    public DbSet<CompanyVersion> CompanyVersions => Set<CompanyVersion>();
+    public DbSet<LegalEntity> LegalEntities => Set<LegalEntity>();
+    public DbSet<LegalEntityVersion> LegalEntityVersions => Set<LegalEntityVersion>();
+    public DbSet<BusinessUnit> BusinessUnits => Set<BusinessUnit>();
+    public DbSet<BusinessUnitVersion> BusinessUnitVersions => Set<BusinessUnitVersion>();
+    public DbSet<Division> Divisions => Set<Division>();
+    public DbSet<DivisionVersion> DivisionVersions => Set<DivisionVersion>();
     public DbSet<Department> Departments => Set<Department>();
+    public DbSet<DepartmentVersion> DepartmentVersions => Set<DepartmentVersion>();
+    public DbSet<Position> Positions => Set<Position>();
+    public DbSet<PositionVersion> PositionVersions => Set<PositionVersion>();
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
     public DbSet<PayrollRun> PayrollRuns => Set<PayrollRun>();
@@ -54,6 +67,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
                 .IsRequired();
         });
 
+        modelBuilder.ConfigureOrganizationModel();
+
         modelBuilder.Entity<Department>(entity =>
         {
             entity.ToTable("departments");
@@ -69,9 +84,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
                 .HasMaxLength(32)
                 .IsRequired();
 
-            entity.HasIndex(department => department.Code)
-                .IsUnique()
-                .HasDatabaseName("ix_departments_code");
+            entity.HasAlternateKey(department => department.Code)
+                .HasName("ak_departments_code");
 
             entity.Property(department => department.Name)
                 .HasColumnName("name")
@@ -106,8 +120,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
                 .IsUnique()
                 .HasDatabaseName("ix_employees_employee_code");
 
-            entity.HasIndex(employee => employee.DepartmentId)
-                .HasDatabaseName("ix_employees_department_id");
+            entity.HasIndex(employee => employee.DepartmentCode)
+                .HasDatabaseName("ix_employees_department_code");
 
             entity.Property(employee => employee.FirstName)
                 .HasColumnName("first_name")
@@ -128,8 +142,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
                 .IsUnique()
                 .HasDatabaseName("ix_employees_work_email");
 
-            entity.Property(employee => employee.DepartmentId)
-                .HasColumnName("department_id")
+            entity.Property(employee => employee.DepartmentCode)
+                .HasColumnName("department_code")
+                .HasMaxLength(32)
                 .IsRequired();
 
             entity.Property(employee => employee.HireDate)
@@ -155,9 +170,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
             entity.HasOne(employee => employee.Department)
                 .WithMany()
-                .HasForeignKey(employee => employee.DepartmentId)
+                .HasForeignKey(employee => employee.DepartmentCode)
+                .HasPrincipalKey(department => department.Code)
                 .OnDelete(DeleteBehavior.Restrict)
-                .HasConstraintName("fk_employees_departments_department_id");
+                .HasConstraintName("fk_employees_departments_department_code");
         });
 
         modelBuilder.Entity<AttendanceRecord>(entity =>

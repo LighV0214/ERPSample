@@ -13,7 +13,7 @@ public class Employee
         string firstName,
         string lastName,
         string workEmail,
-        Guid departmentId,
+        string departmentCode,
         DateOnly hireDate,
         decimal baseSalary)
     {
@@ -22,7 +22,7 @@ public class Employee
         FirstName = firstName.Trim();
         LastName = lastName.Trim();
         WorkEmail = NormalizeEmail(workEmail);
-        DepartmentId = departmentId;
+        DepartmentCode = Department.NormalizeCode(departmentCode);
         HireDate = hireDate;
         BaseSalary = baseSalary;
         Status = EmployeeStatus.Active;
@@ -34,7 +34,7 @@ public class Employee
     public string FirstName { get; private set; } = default!;
     public string LastName { get; private set; } = default!;
     public string WorkEmail { get; private set; } = default!;
-    public Guid DepartmentId { get; private set; }
+    public string DepartmentCode { get; private set; } = default!;
     public DateOnly HireDate { get; private set; }
     public decimal BaseSalary { get; private set; }
     public EmployeeStatus Status { get; private set; } = EmployeeStatus.Active;

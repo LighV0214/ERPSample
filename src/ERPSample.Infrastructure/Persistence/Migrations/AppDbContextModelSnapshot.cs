@@ -70,6 +70,182 @@ namespace ERPSample.Infrastructure.Persistence.Migrations
                     b.ToTable("attendance_records", (string)null);
                 });
 
+            modelBuilder.Entity("ERPSample.Domain.Entities.BusinessUnit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_business_units");
+
+                    b.HasAlternateKey("Code")
+                        .HasName("ak_business_units_code");
+
+                    b.ToTable("business_units", (string)null);
+                });
+
+            modelBuilder.Entity("ERPSample.Domain.Entities.BusinessUnitVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("BusinessUnitCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("business_unit_code");
+
+                    b.Property<string>("CompanyCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("company_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_from");
+
+                    b.Property<DateOnly?>("EffectiveTo")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_to");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("ParentBusinessUnitCode")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("parent_business_unit_code");
+
+                    b.HasKey("Id")
+                        .HasName("pk_business_unit_versions");
+
+                    b.HasIndex("CompanyCode")
+                        .HasDatabaseName("ix_business_unit_versions_company_code");
+
+                    b.HasIndex("ParentBusinessUnitCode")
+                        .HasDatabaseName("ix_business_unit_versions_parent_business_unit_code");
+
+                    b.HasIndex("BusinessUnitCode", "EffectiveFrom")
+                        .IsUnique()
+                        .HasDatabaseName("ix_business_unit_versions_business_unit_code_effective_from");
+
+                    b.ToTable("business_unit_versions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_business_unit_versions_effective_period", "effective_to IS NULL OR effective_from < effective_to");
+
+                            t.HasCheckConstraint("ck_business_unit_versions_not_self_parent", "parent_business_unit_code IS NULL OR parent_business_unit_code <> business_unit_code");
+                        });
+                });
+
+            modelBuilder.Entity("ERPSample.Domain.Entities.Company", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_companies");
+
+                    b.HasAlternateKey("Code")
+                        .HasName("ak_companies_code");
+
+                    b.ToTable("companies", (string)null);
+                });
+
+            modelBuilder.Entity("ERPSample.Domain.Entities.CompanyVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CompanyCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("company_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_from");
+
+                    b.Property<DateOnly?>("EffectiveTo")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_to");
+
+                    b.Property<string>("GroupCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("group_code");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_company_versions");
+
+                    b.HasIndex("GroupCode")
+                        .HasDatabaseName("ix_company_versions_group_code");
+
+                    b.HasIndex("CompanyCode", "EffectiveFrom")
+                        .IsUnique()
+                        .HasDatabaseName("ix_company_versions_company_code_effective_from");
+
+                    b.ToTable("company_versions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_company_versions_effective_period", "effective_to IS NULL OR effective_from < effective_to");
+                        });
+                });
+
             modelBuilder.Entity("ERPSample.Domain.Entities.Department", b =>
                 {
                     b.Property<Guid>("Id")
@@ -100,11 +276,196 @@ namespace ERPSample.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_departments");
 
-                    b.HasIndex("Code")
-                        .IsUnique()
-                        .HasDatabaseName("ix_departments_code");
+                    b.HasAlternateKey("Code")
+                        .HasName("ak_departments_code");
 
                     b.ToTable("departments", (string)null);
+                });
+
+            modelBuilder.Entity("ERPSample.Domain.Entities.DepartmentVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("BusinessUnitCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("business_unit_code");
+
+                    b.Property<string>("CompanyCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("company_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DepartmentCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("department_code");
+
+                    b.Property<string>("DivisionCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("division_code");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_from");
+
+                    b.Property<DateOnly?>("EffectiveTo")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_to");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("LegalEntityCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("legal_entity_code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("ParentDepartmentCode")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("parent_department_code");
+
+                    b.HasKey("Id")
+                        .HasName("pk_department_versions");
+
+                    b.HasIndex("BusinessUnitCode")
+                        .HasDatabaseName("ix_department_versions_business_unit_code");
+
+                    b.HasIndex("CompanyCode")
+                        .HasDatabaseName("ix_department_versions_company_code");
+
+                    b.HasIndex("DivisionCode")
+                        .HasDatabaseName("ix_department_versions_division_code");
+
+                    b.HasIndex("LegalEntityCode")
+                        .HasDatabaseName("ix_department_versions_legal_entity_code");
+
+                    b.HasIndex("ParentDepartmentCode")
+                        .HasDatabaseName("ix_department_versions_parent_department_code");
+
+                    b.HasIndex("DepartmentCode", "EffectiveFrom")
+                        .IsUnique()
+                        .HasDatabaseName("ix_department_versions_department_code_effective_from");
+
+                    b.ToTable("department_versions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_department_versions_effective_period", "effective_to IS NULL OR effective_from < effective_to");
+
+                            t.HasCheckConstraint("ck_department_versions_not_self_parent", "parent_department_code IS NULL OR parent_department_code <> department_code");
+                        });
+                });
+
+            modelBuilder.Entity("ERPSample.Domain.Entities.Division", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_divisions");
+
+                    b.HasAlternateKey("Code")
+                        .HasName("ak_divisions_code");
+
+                    b.ToTable("divisions", (string)null);
+                });
+
+            modelBuilder.Entity("ERPSample.Domain.Entities.DivisionVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("BusinessUnitCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("business_unit_code");
+
+                    b.Property<string>("CompanyCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("company_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DivisionCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("division_code");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_from");
+
+                    b.Property<DateOnly?>("EffectiveTo")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_to");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_division_versions");
+
+                    b.HasIndex("BusinessUnitCode")
+                        .HasDatabaseName("ix_division_versions_business_unit_code");
+
+                    b.HasIndex("CompanyCode")
+                        .HasDatabaseName("ix_division_versions_company_code");
+
+                    b.HasIndex("DivisionCode", "EffectiveFrom")
+                        .IsUnique()
+                        .HasDatabaseName("ix_division_versions_division_code_effective_from");
+
+                    b.ToTable("division_versions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_division_versions_effective_period", "effective_to IS NULL OR effective_from < effective_to");
+                        });
                 });
 
             modelBuilder.Entity("ERPSample.Domain.Entities.Employee", b =>
@@ -123,9 +484,11 @@ namespace ERPSample.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<Guid>("DepartmentId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("department_id");
+                    b.Property<string>("DepartmentCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("department_code");
 
                     b.Property<string>("EmployeeCode")
                         .IsRequired()
@@ -164,8 +527,8 @@ namespace ERPSample.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_employees");
 
-                    b.HasIndex("DepartmentId")
-                        .HasDatabaseName("ix_employees_department_id");
+                    b.HasIndex("DepartmentCode")
+                        .HasDatabaseName("ix_employees_department_code");
 
                     b.HasIndex("EmployeeCode")
                         .IsUnique()
@@ -176,6 +539,173 @@ namespace ERPSample.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_employees_work_email");
 
                     b.ToTable("employees", (string)null);
+                });
+
+            modelBuilder.Entity("ERPSample.Domain.Entities.LegalEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_legal_entities");
+
+                    b.HasAlternateKey("Code")
+                        .HasName("ak_legal_entities_code");
+
+                    b.ToTable("legal_entities", (string)null);
+                });
+
+            modelBuilder.Entity("ERPSample.Domain.Entities.LegalEntityVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CompanyCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("company_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_from");
+
+                    b.Property<DateOnly?>("EffectiveTo")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_to");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("LegalEntityCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("legal_entity_code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("ParentLegalEntityCode")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("parent_legal_entity_code");
+
+                    b.HasKey("Id")
+                        .HasName("pk_legal_entity_versions");
+
+                    b.HasIndex("CompanyCode")
+                        .HasDatabaseName("ix_legal_entity_versions_company_code");
+
+                    b.HasIndex("ParentLegalEntityCode")
+                        .HasDatabaseName("ix_legal_entity_versions_parent_legal_entity_code");
+
+                    b.HasIndex("LegalEntityCode", "EffectiveFrom")
+                        .IsUnique()
+                        .HasDatabaseName("ix_legal_entity_versions_legal_entity_code_effective_from");
+
+                    b.ToTable("legal_entity_versions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_legal_entity_versions_effective_period", "effective_to IS NULL OR effective_from < effective_to");
+
+                            t.HasCheckConstraint("ck_legal_entity_versions_not_self_parent", "parent_legal_entity_code IS NULL OR parent_legal_entity_code <> legal_entity_code");
+                        });
+                });
+
+            modelBuilder.Entity("ERPSample.Domain.Entities.OrganizationGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_organization_groups");
+
+                    b.HasAlternateKey("Code")
+                        .HasName("ak_organization_groups_code");
+
+                    b.ToTable("organization_groups", (string)null);
+                });
+
+            modelBuilder.Entity("ERPSample.Domain.Entities.OrganizationGroupVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_from");
+
+                    b.Property<DateOnly?>("EffectiveTo")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_to");
+
+                    b.Property<string>("GroupCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("group_code");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_organization_group_versions");
+
+                    b.HasIndex("GroupCode", "EffectiveFrom")
+                        .IsUnique()
+                        .HasDatabaseName("ix_organization_group_versions_group_code_effective_from");
+
+                    b.ToTable("organization_group_versions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_organization_group_versions_effective_period", "effective_to IS NULL OR effective_from < effective_to");
+                        });
                 });
 
             modelBuilder.Entity("ERPSample.Domain.Entities.PayrollRun", b =>
@@ -270,6 +800,98 @@ namespace ERPSample.Infrastructure.Persistence.Migrations
                     b.ToTable("payslips", (string)null);
                 });
 
+            modelBuilder.Entity("ERPSample.Domain.Entities.Position", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_positions");
+
+                    b.HasAlternateKey("Code")
+                        .HasName("ak_positions_code");
+
+                    b.ToTable("positions", (string)null);
+                });
+
+            modelBuilder.Entity("ERPSample.Domain.Entities.PositionVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CompanyCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("company_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DepartmentCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("department_code");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_from");
+
+                    b.Property<DateOnly?>("EffectiveTo")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_to");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("PositionCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("position_code");
+
+                    b.HasKey("Id")
+                        .HasName("pk_position_versions");
+
+                    b.HasIndex("CompanyCode")
+                        .HasDatabaseName("ix_position_versions_company_code");
+
+                    b.HasIndex("DepartmentCode")
+                        .HasDatabaseName("ix_position_versions_department_code");
+
+                    b.HasIndex("PositionCode", "EffectiveFrom")
+                        .IsUnique()
+                        .HasDatabaseName("ix_position_versions_position_code_effective_from");
+
+                    b.ToTable("position_versions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_position_versions_effective_period", "effective_to IS NULL OR effective_from < effective_to");
+                        });
+                });
+
             modelBuilder.Entity("ERPSample.Domain.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -321,16 +943,212 @@ namespace ERPSample.Infrastructure.Persistence.Migrations
                     b.Navigation("Employee");
                 });
 
+            modelBuilder.Entity("ERPSample.Domain.Entities.BusinessUnitVersion", b =>
+                {
+                    b.HasOne("ERPSample.Domain.Entities.BusinessUnit", "BusinessUnit")
+                        .WithMany()
+                        .HasForeignKey("BusinessUnitCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_business_unit_versions_business_units_business_unit_code");
+
+                    b.HasOne("ERPSample.Domain.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_business_unit_versions_companies_company_code");
+
+                    b.HasOne("ERPSample.Domain.Entities.BusinessUnit", "ParentBusinessUnit")
+                        .WithMany()
+                        .HasForeignKey("ParentBusinessUnitCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_business_unit_versions_business_units_parent_business_unit_code");
+
+                    b.Navigation("BusinessUnit");
+
+                    b.Navigation("Company");
+
+                    b.Navigation("ParentBusinessUnit");
+                });
+
+            modelBuilder.Entity("ERPSample.Domain.Entities.CompanyVersion", b =>
+                {
+                    b.HasOne("ERPSample.Domain.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_company_versions_companies_company_code");
+
+                    b.HasOne("ERPSample.Domain.Entities.OrganizationGroup", "Group")
+                        .WithMany()
+                        .HasForeignKey("GroupCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_company_versions_groups_group_code");
+
+                    b.Navigation("Company");
+
+                    b.Navigation("Group");
+                });
+
+            modelBuilder.Entity("ERPSample.Domain.Entities.DepartmentVersion", b =>
+                {
+                    b.HasOne("ERPSample.Domain.Entities.BusinessUnit", "BusinessUnit")
+                        .WithMany()
+                        .HasForeignKey("BusinessUnitCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_department_versions_business_units_business_unit_code");
+
+                    b.HasOne("ERPSample.Domain.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_department_versions_companies_company_code");
+
+                    b.HasOne("ERPSample.Domain.Entities.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_department_versions_departments_department_code");
+
+                    b.HasOne("ERPSample.Domain.Entities.Division", "Division")
+                        .WithMany()
+                        .HasForeignKey("DivisionCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_department_versions_divisions_division_code");
+
+                    b.HasOne("ERPSample.Domain.Entities.LegalEntity", "LegalEntity")
+                        .WithMany()
+                        .HasForeignKey("LegalEntityCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_department_versions_legal_entities_legal_entity_code");
+
+                    b.HasOne("ERPSample.Domain.Entities.Department", "ParentDepartment")
+                        .WithMany()
+                        .HasForeignKey("ParentDepartmentCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_department_versions_departments_parent_department_code");
+
+                    b.Navigation("BusinessUnit");
+
+                    b.Navigation("Company");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Division");
+
+                    b.Navigation("LegalEntity");
+
+                    b.Navigation("ParentDepartment");
+                });
+
+            modelBuilder.Entity("ERPSample.Domain.Entities.DivisionVersion", b =>
+                {
+                    b.HasOne("ERPSample.Domain.Entities.BusinessUnit", "BusinessUnit")
+                        .WithMany()
+                        .HasForeignKey("BusinessUnitCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_division_versions_business_units_business_unit_code");
+
+                    b.HasOne("ERPSample.Domain.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_division_versions_companies_company_code");
+
+                    b.HasOne("ERPSample.Domain.Entities.Division", "Division")
+                        .WithMany()
+                        .HasForeignKey("DivisionCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_division_versions_divisions_division_code");
+
+                    b.Navigation("BusinessUnit");
+
+                    b.Navigation("Company");
+
+                    b.Navigation("Division");
+                });
+
             modelBuilder.Entity("ERPSample.Domain.Entities.Employee", b =>
                 {
                     b.HasOne("ERPSample.Domain.Entities.Department", "Department")
                         .WithMany()
-                        .HasForeignKey("DepartmentId")
+                        .HasForeignKey("DepartmentCode")
+                        .HasPrincipalKey("Code")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_employees_departments_department_id");
+                        .HasConstraintName("fk_employees_departments_department_code");
 
                     b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("ERPSample.Domain.Entities.LegalEntityVersion", b =>
+                {
+                    b.HasOne("ERPSample.Domain.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_legal_entity_versions_companies_company_code");
+
+                    b.HasOne("ERPSample.Domain.Entities.LegalEntity", "LegalEntity")
+                        .WithMany()
+                        .HasForeignKey("LegalEntityCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_legal_entity_versions_legal_entities_legal_entity_code");
+
+                    b.HasOne("ERPSample.Domain.Entities.LegalEntity", "ParentLegalEntity")
+                        .WithMany()
+                        .HasForeignKey("ParentLegalEntityCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_legal_entity_versions_legal_entities_parent_legal_entity_code");
+
+                    b.Navigation("Company");
+
+                    b.Navigation("LegalEntity");
+
+                    b.Navigation("ParentLegalEntity");
+                });
+
+            modelBuilder.Entity("ERPSample.Domain.Entities.OrganizationGroupVersion", b =>
+                {
+                    b.HasOne("ERPSample.Domain.Entities.OrganizationGroup", "Group")
+                        .WithMany()
+                        .HasForeignKey("GroupCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_organization_group_versions_groups_group_code");
+
+                    b.Navigation("Group");
                 });
 
             modelBuilder.Entity("ERPSample.Domain.Entities.Payslip", b =>
@@ -352,6 +1170,39 @@ namespace ERPSample.Infrastructure.Persistence.Migrations
                     b.Navigation("Employee");
 
                     b.Navigation("PayrollRun");
+                });
+
+            modelBuilder.Entity("ERPSample.Domain.Entities.PositionVersion", b =>
+                {
+                    b.HasOne("ERPSample.Domain.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_position_versions_companies_company_code");
+
+                    b.HasOne("ERPSample.Domain.Entities.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_position_versions_departments_department_code");
+
+                    b.HasOne("ERPSample.Domain.Entities.Position", "Position")
+                        .WithMany()
+                        .HasForeignKey("PositionCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_position_versions_positions_position_code");
+
+                    b.Navigation("Company");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Position");
                 });
 #pragma warning restore 612, 618
         }

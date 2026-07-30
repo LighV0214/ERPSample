@@ -11,9 +11,14 @@ ERPSample is a small HR/ERP backend focused on core employee operations, payroll
    - Roles: Employee, Manager, HrManager, PayrollOfficer, Admin.
    - Protect write operations by role.
 
-2. Department
-   - Create, update, list, and deactivate departments.
-   - Keep department code unique.
+2. Organization structure
+   - Manage organization groups and companies.
+   - Model two parallel organization branches from company:
+     - Legal branch: Group -> Company -> LegalEntity -> Department.
+     - Internal management branch: Company -> BusinessUnit -> Division -> Department.
+   - Keep Department as the convergence point for LegalEntityCode, BusinessUnitCode, DivisionCode, and ParentDepartmentCode.
+   - Link organization records by code and resolve display data by effective date.
+   - Store position catalog under Department.
 
 3. Employee
    - Create, update, list, and view employees.
@@ -47,15 +52,20 @@ Status: completed.
 
 ### Phase 1: Identity hardening
 
-- Keep current Auth endpoints.
-- Add current-user endpoint.
-- Add role-based authorization policies.
-- Add admin-only user role assignment.
-- Add integration tests for register, login, and protected endpoint access.
+Status: completed.
 
-### Phase 2: Department and Employee MVP
+- [x] Keep current Auth endpoints.
+- [x] Add current-user endpoint.
+- [x] Add role-based authorization policies.
+- [x] Add admin-only user role assignment.
+- [x] Add integration tests for register, login, and protected endpoint access.
 
-- Add department commands and queries.
+### Phase 2: Organization Structure, Department, and Employee MVP
+
+- Add PostgreSQL-backed organization structure entities.
+- Add effective-dated versions for Group, Company, LegalEntity, BusinessUnit, Division, Department, and Position.
+- Add database constraints for effective date ranges and non-overlapping versions per code.
+- Add department commands and queries using as-of date resolution.
 - Add employee commands and queries.
 - Add validation rules and duplicate checks.
 - Add API contracts and controllers.
@@ -83,7 +93,7 @@ Status: completed.
 
 ## Out of scope for v1
 
-- Multi-tenant companies.
+- Multi-tenant companies beyond the Group -> Company hierarchy.
 - Complex tax, insurance, and regional payroll compliance.
 - Leave approval workflows.
 - Document storage.

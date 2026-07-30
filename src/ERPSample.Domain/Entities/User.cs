@@ -23,6 +23,11 @@ public class User
     public UserRole Role { get; private set; } = UserRole.Employee;
     public DateTime CreatedAt { get; private set; }
 
+    public void ChangeRole(UserRole role)
+    {
+        Role = role;
+    }
+
     public static string NormalizeEmail(string email)
     {
         return email.Trim().ToLowerInvariant();

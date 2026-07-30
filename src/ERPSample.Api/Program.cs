@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.OpenApi;
+using ERPSample.Api.Auth;
 using ERPSample.Api.Middlewares;
 using ERPSample.Application;
 using ERPSample.Infrastructure;
@@ -47,7 +48,9 @@ public class Program
                 options.TokenValidationParameters = JwtTokenValidationParametersFactory.Create(jwtOptions);
             });
 
-        builder.Services.AddAuthorization();
+        builder.Services.AddApiAuthorization();
+        builder.Services.AddApiContextServices();
+        builder.Services.AddDevelopmentAdminSeed(builder.Configuration, builder.Environment);
 
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen(options =>
@@ -66,9 +69,13 @@ public class Program
                 Scheme = "bearer",
                 BearerFormat = "JWT",
                 In = ParameterLocation.Header,
-                Description = "Enter a valid JWT bearer token."
+                Description = "Paste the access token only. Do not include the 'Bearer' prefix."
             });
 
+            options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+            });
         });
 
         var app = builder.Build();

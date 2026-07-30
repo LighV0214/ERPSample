@@ -1,7 +1,46 @@
 @ERPSample_Api_HostAddress = http://localhost:5153
+@AccessToken = paste-access-token-here
+@DevAdminEmail = paste-dev-admin-email-here
+@DevAdminPassword = paste-dev-admin-password-here
 
 GET {{ERPSample_Api_HostAddress}}/health
 Accept: application/json
+
+###
+
+POST {{ERPSample_Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{DevAdminEmail}}",
+  "password": "{{DevAdminPassword}}"
+}
+
+###
+
+POST {{ERPSample_Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{DevAdminEmail}}",
+  "password": "{{DevAdminPassword}}"
+}
+
+###
+
+GET {{ERPSample_Api_HostAddress}}/api/auth/me
+Accept: application/json
+Authorization: Bearer {{AccessToken}}
+
+###
+
+PUT {{ERPSample_Api_HostAddress}}/api/auth/users/00000000-0000-0000-0000-000000000000/role
+Content-Type: application/json
+Authorization: Bearer {{AccessToken}}
+
+{
+  "role": "HrManager"
+}
 
 ###
 
